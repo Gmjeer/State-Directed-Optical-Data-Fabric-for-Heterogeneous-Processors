@@ -2,7 +2,7 @@
 ## A High-Level Concept Architecture
 
 **Author:** Emerson Star (Shane A. Fortner)  
-**Version:** 0.6 — 27 October 2026  
+**Version:** 0.7 — 26 December 2026  
 **Status:** Concept proposal; no processor hardware has been built.
 
 ### Abstract
@@ -112,6 +112,19 @@ Accordingly, the 12 TB/s and 1.2 PB/s figures are **design targets that the assu
 A defensible performance claim will compare each architecture with an appropriate baseline using the same workload and input: a conventional CPU/NoC for the hybrid path, and a conventional distributed processor or accelerator for the network-native path. Report correctness, throughput, latency, and power separately. The model also needs calibration against measured processor and interconnect data before its predicted execution times can support comparative claims.
 
 The demand-driven design should be evaluated with time-series counters for offered payload, active lane/channel count, useful valid bytes delivered, queue depth, stall cycles, first-beat latency, route setup/reconfiguration time, error/retry rate, and measured power. Report peak provisioned capacity separately from time-windowed active capacity and useful throughput. A fixed optical clock or carrier frequency is not the same as useful application throughput. The target controller should provision for backlog and deadlines, not just instantaneous arrivals, and preserve a minimum control path plus any reserve needed to meet latency objectives.
+
+#### December 2026 update: timed control-plane sensitivity
+
+A preliminary synthetic software study compares centralized routing with experimental local decision reuse under the existing assumed controller and fabric rates. The latest sweep contains 54 configurations across three seeds and 3.24 million completed modeled requests. Saved result files report zero routing mismatches. Selected mean delivered payload rates are:
+
+| Synthetic workload | Centralized baseline | Experimental control optimization |
+|---|---:|---:|
+| Structured 64-byte requests | 1.485 GB/s | 5.566 GB/s |
+| Structured mixed traffic (10% 64-byte requests by count; remainder 512 KiB) | 10.950 TB/s | 11.993 TB/s |
+| Fine-grained traffic with frequent routing changes | 1.485 GB/s | 1.530 GB/s |
+| Fine-grained traffic with random routing rules | 1.485 GB/s | 1.489 GB/s |
+
+The structured fine-grained scenario shows approximately 3.75 times the modeled baseline throughput, while the mixed scenario approaches the assumed 12 TB/s ceiling. The gains nearly disappear for random routing rules. These are synthetic, assumption-dependent results, not measured hardware performance, general-purpose CPU speedup, or evidence of physical optical feasibility. The experimental optimization is not part of the reference architecture. Concurrent routing invalidation, independent reproduction, realistic traces, and hardware calibration remain open. Implementation details and source are not included in this public summary.
 
 ### 6. Engineering questions
 
